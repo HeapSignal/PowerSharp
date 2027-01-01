@@ -158,7 +158,7 @@ public sealed class DrawingGeneratorTests
     {
         using var diagram = new TestDiagram(
             """
-            <layoutNode name="root"><alg type="lin"/><forEach axis="ch" ptType="node"><layoutNode name="box"><alg type="composite"/><shape type="rect"/><presOf axis="self"/>
+            <layoutNode name="root"><alg type="lin"/><constrLst><constr type="w" for="ch" forName="box" val="60"/><constr type="h" for="ch" forName="box" val="40"/></constrLst><forEach axis="ch" ptType="node"><layoutNode name="box"><alg type="composite"/><shape type="rect"/><presOf axis="self"/>
             <constrLst><constr type="primFontSz" val="17"/></constrLst><layoutNode name="hidden"><alg type="sp"/><shape type="rect" hideGeom="1"/><presOf axis="self"/></layoutNode></layoutNode></forEach></layoutNode>
             """,
             TestDiagram.Nodes(1));

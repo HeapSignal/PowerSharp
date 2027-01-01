@@ -43,11 +43,14 @@ internal static class CompositeAlgorithm
         foreach (LayoutItem child in item.Children)
         {
             (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
+
+            // A shape has no size either when the composite has none; a line in it is measured with all the room (Windows 16.0.20729).
+            bool isLeaf = child.Children.Count == 0;
             (double x, double width) = Solve(
-                pass, child, box.Width, ConstraintType.Left, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width,
+                pass, child, box.HasNoWidth && isLeaf ? 0 : box.Width, ConstraintType.Left, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width,
                 ConstraintType.LeftOffset, ConstraintType.RightOffset, ConstraintType.CenterXOffset, ConstraintType.WidthOffset);
             (double y, double height) = Solve(
-                pass, child, box.Height, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
+                pass, child, box.HasNoHeight && isLeaf ? 0 : box.Height, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
                 ConstraintType.TopOffset, ConstraintType.BottomOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
             if (item.ContentScale is { } content and not 1)
             {

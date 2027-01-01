@@ -978,6 +978,70 @@
       {"geometry": "rect", "box": [2486917, 665652, 1122164, 1122164], "font": 12.0},
       {"geometry": "rect", "box": [3416758, 2276183, 1122164, 1122164], "font": 12.0},
       {"geometry": "rect", "box": [1557077, 2276183, 1122164, 1122164], "font": 12.0}
+    ]},
+    {"name": "openBoxHighestChild", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"u\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"u\" fact=\"0.033\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"24\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"hd\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"bg\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"hd\" refType=\"w\"  fact=\"0.3\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst></ruleLst></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [7386, 1142999, 3308945, 992683], "font": 24.0},
+      {"geometry": "ellipse", "box": [7386, 1142999, 3308945, 3048000]},
+      {"geometry": "rect", "box": [3425527, 1142999, 3308945, 992683], "font": 24.0},
+      {"geometry": "ellipse", "box": [3425527, 1142999, 3308945, 3048000]},
+      {"geometry": "rect", "box": [6843667, 1142999, 3308945, 992683], "font": 24.0},
+      {"geometry": "ellipse", "box": [6843667, 1142999, 3308945, 3048000]}
+    ]},
+    {"name": "openBoxNoHeight", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"u\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"u\" fact=\"0.033\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"24\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"hd\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"bg\" refType=\"w\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst></ruleLst></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [7386, 2667000, 3308945, 0], "font": 24.0},
+      {"geometry": "ellipse", "box": [7386, 2667000, 3308945, 0]},
+      {"geometry": "rect", "box": [3425527, 2667000, 3308945, 0], "font": 24.0},
+      {"geometry": "ellipse", "box": [3425527, 2667000, 3308945, 0]},
+      {"geometry": "rect", "box": [6843667, 2667000, 3308945, 0], "font": 24.0},
+      {"geometry": "ellipse", "box": [6843667, 2667000, 3308945, 0]}
+    ]},
+    {"name": "openBoxAtMost", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"u\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"u\" fact=\"0.033\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"24\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"hd\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"bg\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"hd\" refType=\"w\" op=\"lte\" fact=\"0.3\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst></ruleLst></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [7386, 2667000, 3308945, 0], "font": 24.0},
+      {"geometry": "ellipse", "box": [7386, 2667000, 3308945, 0]},
+      {"geometry": "rect", "box": [3425527, 2667000, 3308945, 0], "font": 24.0},
+      {"geometry": "ellipse", "box": [3425527, 2667000, 3308945, 0]},
+      {"geometry": "rect", "box": [6843667, 2667000, 3308945, 0], "font": 24.0},
+      {"geometry": "ellipse", "box": [6843667, 2667000, 3308945, 0]}
+    ]},
+    {"name": "openBoxSqueezed", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"u\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"u\" fact=\"0.033\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"24\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"hd\" refType=\"w\"/><constr type=\"w\" for=\"ch\" forName=\"bg\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"hd\" refType=\"w\"  fact=\"0.3\"/><constr type=\"t\" for=\"ch\" forName=\"bg\" refType=\"h\" refFor=\"ch\" refForName=\"hd\"/><constr type=\"h\" for=\"ch\" forName=\"bg\" refType=\"h\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst></ruleLst></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode><forEach name=\"t\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/><shape/><presOf/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [7386, 1142999, 3308945, 748808], "font": 24.0},
+      {"geometry": "ellipse", "box": [7386, 1891808, 3308945, 2299191]},
+      {"geometry": "rect", "box": [3425527, 1142999, 3308945, 748808], "font": 24.0},
+      {"geometry": "ellipse", "box": [3425527, 1891808, 3308945, 2299191]},
+      {"geometry": "rect", "box": [6843667, 1142999, 3308945, 748808], "font": 24.0},
+      {"geometry": "ellipse", "box": [6843667, 1891808, 3308945, 2299191]}
+    ]},
+    {"name": "openBoxNotShrunk", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"><param type=\"linDir\" val=\"fromL\"/></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"u\" val=\"60\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"18\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"h\" for=\"ch\" forName=\"hd\" val=\"20\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1840000, 2307000, 2160000, 720000], "font": 18.0},
+      {"geometry": "ellipse", "box": [1840000, 2307000, 2160000, 0]},
+      {"geometry": "rect", "box": [4000000, 2307000, 2160000, 720000], "font": 18.0},
+      {"geometry": "ellipse", "box": [4000000, 2307000, 2160000, 0]},
+      {"geometry": "rect", "box": [6160000, 2307000, 2160000, 720000], "font": 18.0},
+      {"geometry": "ellipse", "box": [6160000, 2307000, 2160000, 0]}
+    ]},
+    {"name": "openBoxColumn", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"><param type=\"linDir\" val=\"fromT\"/></alg><shape/><presOf/><constrLst><constr type=\"h\" for=\"ch\" forName=\"u\" refType=\"h\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"18\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"hd\" refType=\"h\" fact=\"0.5\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3746500, 2604, 888131, 1776263], "font": 18.0},
+      {"geometry": "ellipse", "box": [3746500, 2604, 2667000, 1776263]},
+      {"geometry": "rect", "box": [3746500, 1778868, 888131, 1776263], "font": 18.0},
+      {"geometry": "ellipse", "box": [3746500, 1778868, 2667000, 1776263]},
+      {"geometry": "rect", "box": [3746500, 3555131, 888131, 1776263], "font": 18.0},
+      {"geometry": "ellipse", "box": [3746500, 3555131, 2667000, 1776263]}
+    ]},
+    {"name": "openBoxTwoWays", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"><param type=\"linDir\" val=\"fromL\"/><param type=\"fallback\" val=\"2D\"/></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"u\" refType=\"w\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"18\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"hd\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"hd\" refType=\"w\" fact=\"0.3\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4960, 2159496, 3383359, 1015007], "font": 18.0},
+      {"geometry": "ellipse", "box": [4960, 2159496, 3383359, 0]},
+      {"geometry": "rect", "box": [3388320, 2159496, 3383359, 1015007], "font": 18.0},
+      {"geometry": "ellipse", "box": [3388320, 2159496, 3383359, 0]},
+      {"geometry": "rect", "box": [6771679, 2159496, 3383359, 1015007], "font": 18.0},
+      {"geometry": "ellipse", "box": [6771679, 2159496, 3383359, 0]}
+    ]},
+    {"name": "openBoxTooHigh", "size": [10160000, 5334000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"><param type=\"linDir\" val=\"fromL\"/></alg><shape/><presOf/><constrLst><constr type=\"w\" for=\"ch\" forName=\"u\" refType=\"w\"/><constr type=\"primFontSz\" for=\"des\" forName=\"hd\" op=\"equ\" val=\"18\"/></constrLst><forEach name=\"e\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"u\"><alg type=\"composite\"/><shape/><presOf/><constrLst><constr type=\"h\" for=\"ch\" forName=\"hd\" val=\"200\"/></constrLst><layoutNode name=\"hd\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><layoutNode name=\"bg\"><alg type=\"sp\"/><shape type=\"ellipse\"/><presOf/></layoutNode></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4960, 0, 3383359, 5334000], "font": 18.0},
+      {"geometry": "ellipse", "box": [4960, 0, 3383359, 3951604]},
+      {"geometry": "rect", "box": [3388320, 0, 3383359, 5334000], "font": 18.0},
+      {"geometry": "ellipse", "box": [3388320, 0, 3383359, 3951604]},
+      {"geometry": "rect", "box": [6771679, 0, 3383359, 5334000], "font": 18.0},
+      {"geometry": "ellipse", "box": [6771679, 0, 3383359, 3951604]}
     ]}
   ]
 }

@@ -20,7 +20,7 @@ internal static class LinearAlgorithm
         FlowDirection direction = Reversal.OfLinear(item, defaultDirection);
         bool isUniform = item.Parameters.GetEnum(ParameterId.Fallback, DiagramFallbackDimension.OneDimensional) == DiagramFallbackDimension.TwoDimensional;
 
-        var lengths = new Lengths(pass.Pool.Numbers(item.Children.Count), pass.Pool.Numbers(0));
+        var lengths = new Lengths(pass.Pool.Numbers(item.Children.Count), pass.Pool.Numbers(0), pass.Pool.Numbers(item.Children.Count));
         return pass.Flow(item, slot, new Placer(pass, item, slot, direction, isUniform, lengths));
     }
 
@@ -63,6 +63,14 @@ internal static class LinearAlgorithm
                 (width, height) = Follow(pass, item, child, width, height);
             }
 
+            // A composite without a thickness is as thick as its content, which only a second layout of the line knows (Windows 16.0.20729).
+            bool isOpen = isContainer && child.Algorithm == AlgorithmType.Composite && !pass.Solver.IsSet(child, isRow ? ConstraintType.Height : ConstraintType.Width);
+            bool isFilled = isOpen && scale < 1 && !isUniform && lengths.Across[i] > 0;
+            if (isFilled)
+            {
+                (width, height) = isRow ? (width, lengths.Across[i]) : (lengths.Across[i], height);
+            }
+
             LayoutBlock block;
             double place = lengths.Given.Count > 0 ? lengths.Given[i] * scale : 0;
             bool hugs = isRow && isContainer && HugsContent(pass, child);
@@ -82,6 +90,10 @@ internal static class LinearAlgorithm
                 (width, height) = isRow ? (grown[i] * scale, height) : (width, grown[i] * scale);
                 block = pass.Arrange(child, (isRow ? new LayoutSlot(width, height, width, slot.Height, probe) : new LayoutSlot(width, height, slot.Width, height, probe)) with { IsInRow = room.IsInRow && child.Algorithm == AlgorithmType.Linear });
             }
+            else if (isFilled)
+            {
+                block = pass.Arrange(child, new LayoutSlot(width, height, Math.Max(width, slot.Width), Math.Max(height, slot.Height), probe, room.Unscaled));
+            }
             else
             {
                 block = pass.ArrangeChild(child, width, height, room, probe);
@@ -89,6 +101,8 @@ internal static class LinearAlgorithm
 
             if (scale == 1 && !hugs)
             {
+                lengths.Across[i] = !isOpen ? 0 : isRow ? block.Height : block.Width;
+
                 // A child that shares the length of one that grew has it already and does not grow itself.
                 bool grew = isRow
                     ? block.GrewWider || pass.Solver.Store.TryGetShared(child, ConstraintType.Width, out _)
@@ -266,7 +280,7 @@ internal static class LinearAlgorithm
 
         return (slot.Unscaled && probe) || width > slot.Width + LayoutPass.FitTolerance
             ? pass.Pool.Block(child, 0, measured.Y, width, measured.Height, measured.Children)
-            : pass.ArrangeChild(child, width, height, slot, probe);
+            : pass.Arrange(child, new LayoutSlot(width, height, Math.Max(width, slot.Width), Math.Max(height, slot.Height), probe, slot.Unscaled) { HasNoHeight = !pass.Solver.IsSet(child, ConstraintType.Height) });
     }
 
     // The widths that children had before smaller text gave a part of them back; nothing when no text did. Where children share a font size, the text that needs the
@@ -375,7 +389,8 @@ internal static class LinearAlgorithm
     /// <summary>What the text of the children did to their lengths, from one layout of the flow to the next.</summary>
     /// <param name="Grown">The lengths of children that their text made longer: a smaller scale shrinks these and does not let them grow again.</param>
     /// <param name="Given">The widths that the children had before smaller text gave a part of them back; it is empty when none did.</param>
-    private readonly record struct Lengths(List<double> Grown, List<double> Given);
+    /// <param name="Across">How thick the content of a composite without a thickness of its own was at first, or 0: it is the box of the content when the line shrinks.</param>
+    private readonly record struct Lengths(List<double> Grown, List<double> Given, List<double> Across);
 
     private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, FlowDirection direction, bool isUniform, Lengths lengths) : IPlacer
     {
