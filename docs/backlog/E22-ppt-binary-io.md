@@ -1515,7 +1515,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.24.04 — No-execution audit and Macintosh files
 
-- Status: todo
+- Status: blocked (postponed by the owner on 2026-12-31: it needs two files of PowerPoint 2004 for Mac; the architecture test can be written without them)
 - Estimate: XS
 - Depends on: T22.15.05
 - Spec: FR-PPT-435, FR-PPT-384
@@ -1744,7 +1744,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.28.03 — Legacy ink annotations
 
-- Status: in-progress (Huffman tables 2 to 7 are complete, and all 413 strokes of Windows decode exactly; no stroke uses tables 0 and 1; missing: a deck of PowerPoint 2003)
+- Status: blocked (postponed by the owner on 2026-12-31: Huffman tables 2 to 7 are complete, and all 413 strokes of Windows decode exactly; no stroke uses tables 0 and 1; missing: a deck of PowerPoint 2003)
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-157

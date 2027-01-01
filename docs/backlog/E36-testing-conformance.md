@@ -893,7 +893,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.02 — Reference runner provisioning
 
-- Status: review (the script exists, and its step `Verify` ran on Windows on 2026-12-30, also in Windows PowerShell; `Account` and `Profile` wait for the person who owns the computer)
+- Status: blocked (postponed by the owner on 2026-12-31: the script exists, and its step `Verify` ran on Windows on 2026-12-30, also in Windows PowerShell; `Account` and `Profile` wait for the owner of the computer)
 - Estimate: M
 - Depends on: T36.15.01, T36.28.04
 - Spec: FR-TST-172, FR-TST-504

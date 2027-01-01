@@ -303,7 +303,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.02 — Legacy modifyVerifier verification
 
-- Status: todo
+- Status: blocked (postponed by the owner on 2026-12-31: the code and its tests exist; it needs three files of PowerPoint 2007)
 - Estimate: S
 - Depends on: T32.04.01
 - Spec: FR-SEC-092
@@ -1102,7 +1102,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.18.01 — PPTX fixtures of PowerPoint 2007 and 2010
 
-- Status: todo
+- Status: blocked (postponed by the owner on 2026-12-31: it needs PowerPoint 2007 and 2010)
 - Estimate: S
 - Depends on: T32.01.09
 - Spec: FR-SEC-050, SR-SEC-002
@@ -1112,7 +1112,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.18.02 — PPT fixtures of PowerPoint 2003
 
-- Status: todo
+- Status: blocked (postponed by the owner on 2026-12-31: it needs PowerPoint 2003)
 - Estimate: S
 - Depends on: T32.02.06
 - Spec: FR-SEC-077

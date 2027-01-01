@@ -25,7 +25,7 @@
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 101 | 1 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 1 | 1 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 113 | 0 | 0 | 153 |
-| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 133 | 3 | 0 | 223 |
+| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 133 | 2 | 2 | 223 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 119 | 1 | 0 | 200.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 156 | 2 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
@@ -35,17 +35,17 @@
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 61 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 99 | 0 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 199 | 3 | 0 | 330.3 |
-| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 80 | 3 | 0 | 106 |
+| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 80 | 3 | 3 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 32 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 69 | 64 | 1 | 0 | 86.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 18 | 99 | 71 | 3 | 0 | 132 |
-| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 103 | 1 | 0 | 179 |
+| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 103 | 1 | 1 | 179 |
 | [E37](E37-out-of-scope.md) | Out-of-scope list | 3 | 11 | 11 | 0 | 0 | 9.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 98 | 98 | 0 | 0 | 144.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 110 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements | 40 | 220 | 216 | 0 | 0 | 330 |
-| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 921 | 4847 | 4626 | 51 | 1 | 7121.5 |
+| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 2 | 253 |
+| **Total** | | 921 | 4847 | 4626 | 50 | 9 | 7121.5 |
 
 Requirements defined in the spec: 8817.
 
@@ -59,5 +59,5 @@ Requirements defined in the spec: 8817.
 - T15.21.01 (M4, P0, M) — Media and objects corpus
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
 - T18.30.05 (M4, P1, XS) — Epic exit review
-- T32.04.02 (M5, P0, S) — Legacy modifyVerifier verification
-- T22.24.04 (M5, P1, XS) — No-execution audit and Macintosh files
+- T22.26.01 (M5, P1, M) — PPT corpus
+- T23.25.01 (M5, P1, M) — ODF corpus

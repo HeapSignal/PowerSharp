@@ -1773,7 +1773,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.18.01 — Manual review with two screen readers
 
-- Status: todo
+- Status: blocked (postponed by the owner on 2026-12-31: a person listens with two screen readers on the release candidate)
 - Estimate: M
 - Depends on: none
 - Spec: TR-AGT-013
@@ -1783,7 +1783,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.18.02 — Fixes from the review
 
-- Status: todo
+- Status: blocked (postponed by the owner on 2026-12-31 together with T41.18.01, whose findings it repairs)
 - Estimate: M
 - Depends on: T41.18.01
 - Spec: FR-AGT-420, TR-AGT-013
