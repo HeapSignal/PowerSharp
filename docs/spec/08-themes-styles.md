@@ -546,7 +546,7 @@ Epic exit: TR-THM-001..009 pass and every type in section 11 is mapped.
 |---|---|
 | `Outline` | The deck's `themes` with their names, when a theme was renamed or there are several masters |
 | `Style` | Per master: `theme.colors` {slot: hex}, `theme.mapped` {bg1, tx1, bg2, tx2: slot}, `theme.fonts` {major, minor: {latin, eastAsian, complexScript}}; per element effective colors as {slot name or null, hex} (chapter 38) and style references {line, fill, effect: index; font: collection} |
-| `Full` | Format scheme summary (per list: fill kinds, line widths and dashes, effect kinds), extra color scheme names, custom colors, theme family, per page `themeOverride` {colors, fonts, formats present} and `colorMapOverride` |
+| `Full` | Format scheme summary (per list: fill kinds, line widths and dashes, effect kinds), extra color scheme names, custom colors, theme family, per page `themeOverride` {colors, fonts, formats present} and `colorMapOverride` as `setColorMap` takes it: `default`, `inverted`, or all twelve names with their slots |
 
 `TemplateView` (38 §5.2) takes the theme colors (slot names and hex) and fonts of each master from this chapter.
 
@@ -558,11 +558,11 @@ Color parameters use the chapter 04 color literal syntax. Targets default to all
 |---|---|---|
 | `applyTheme` | `theme` = {builtIn: name}, {blob} or {deck: handle}; `masters?` refs; `variant?` name; `clearOverrides?` (false) | Source not a theme or deck (PSA0801); unknown built-in name, hint lists names (PSA0802) |
 | `applyDesign` | `template` = {blob} or {deck: handle}; `useTemplateSlideSize?` (false) | PSA0801 |
-| `setThemeColors` | `master?`; `colors` {dark1 … followedHyperlink: color}; `name?` | Invalid literal or scheme reference (PSA0803) |
+| `setThemeColors` | `master?`; `colors` {dark1 … followedHyperlink: color}, or the names of the view `dk1`, `lt1`, `dk2`, `lt2`, `hlink`, `folHlink`; `name?` | Invalid literal or scheme reference (PSA0803) |
 | `setThemeFonts` | `master?`; `major?`, `minor?` {latin, eastAsian, complexScript, scripts {code: typeface or null}}; `name?` | Script code not four letters (PSA0804) |
 | `setThemeFormatStyle` | `master?`; `list` = fill, line, effect, backgroundFill; `index` 1..n; `value` (chapter 10 fill, line or effect schema) | Index outside the list (PSA0805) |
 | `applyColorVariant` | `master?`; `variant` = name or index | Unknown variant (PSA0806) |
-| `setColorMap` | `target` (master, slide, layout or notes ref); `map` = "default", "inverted", "master" (remove override) or {bg1: slot …} | "master" on a master, or a mapping missing names (PSA0807) |
+| `setColorMap` | `target` (master, slide, layout, notes or chart ref); `map` = "default", "inverted", "master" (remove override) or {bg1: slot …} | "master" on a master, or a mapping missing names (PSA0807) |
 | `setThemeOverride`, `clearThemeOverride` | `target` (slide, layout or notes ref); `colors?`, `fonts?` (same shapes as above, or "inherit") | Target kind not allowed (PSA0808) |
 | `setShapeStyle` | `shape` ref; `line?`, `fill?`, `effect?` {index, color?}; `font?` {collection: major, minor or none; color?}; or null to remove | Index past the list, hint gives list sizes (PSA0809); shape kind without a style (PSA0810) |
 | `renameTheme` | `master`, `name` | Schema only |
