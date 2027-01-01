@@ -90,6 +90,7 @@ public sealed partial class ChartMappingCoverageTests
 
     // Rows that lack a member, an element, or a test of one side, as a check of the check.
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // Run alone, it makes a deck for every chart type first.
     public void ARowWithoutAnEffect_IsReported()
     {
         const string Chapter = """
