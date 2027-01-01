@@ -34,7 +34,7 @@ public sealed class PlainXmlReaderTests
         + "<p:ext uri=\"{1}\"><p14:id xmlns:p14=\"urn:p14\" val=\"1\"/><p14:id xmlns:p14=\"urn:other\" p14:val=\"&quot;\" /></p:ext >\r\n"
         + "<p:timing><p:tnLst><p:par><p:cTn id=\"1\" dur=\"indefinite\"/></p:par></p:tnLst></p:timing><q xmlns=\"urn:q\" b=\"\u00E9\"><z>\u4F60 \U0001F600</z></q></p:sld>\n";
 
-    private const int CorpusParts = 8;
+    private const int CorpusParts = 16;
 
     private static readonly string[] s_pieces =
     [
@@ -190,6 +190,14 @@ public sealed class PlainXmlReaderTests
     [DataRow(5)]
     [DataRow(6)]
     [DataRow(7)]
+    [DataRow(8)]
+    [DataRow(9)]
+    [DataRow(10)]
+    [DataRow(11)]
+    [DataRow(12)]
+    [DataRow(13)]
+    [DataRow(14)]
+    [DataRow(15)]
     public void Corpus_ReadsAsWithTheFrameworkReader(int part)
     {
         CorpusFile[] files = CorpusFiles();
