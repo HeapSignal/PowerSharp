@@ -1,10 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -34,8 +34,8 @@ internal sealed class NonVisualPreservation
     // More combinations than any program writes.
     private const int MaxShared = 64;
 
-    // The objects without payloads, which differ only in the members of the key.
-    private static readonly ConcurrentDictionary<(NonVisualAttributes Attributes, ShapeLockFlags LockAttributes, bool HasLockElement, ExtensionListLayout? Extensions), NonVisualPreservation> s_shared = new(1, 7);
+    // The objects without payloads, which differ only in four members. There are a handful, so that looking at each is quick; a longer list takes the place of the one before.
+    private static NonVisualPreservation[] s_shared = [];
 
     /// <summary>
     /// Gets the boolean attributes of <c>p:cNvPr</c>, <c>p:cNvSpPr</c> and <c>p:nvPr</c> that the file declared, whatever their value, so that the writer puts back one that holds its default
@@ -99,8 +99,23 @@ internal sealed class NonVisualPreservation
             return this;
         }
 
-        (NonVisualAttributes, ShapeLockFlags, bool, ExtensionListLayout?) key = (DeclaredAttributes, DeclaredLockAttributes, HasLockElement, CommonPropertiesExtensions);
-        return s_shared.TryGetValue(key, out NonVisualPreservation? known) ? known : s_shared.Count < MaxShared ? s_shared.GetOrAdd(key, this) : this;
+        while (true)
+        {
+            NonVisualPreservation[] shared = Volatile.Read(ref s_shared);
+            foreach (NonVisualPreservation known in shared)
+            {
+                if (known.DeclaredAttributes == DeclaredAttributes && known.DeclaredLockAttributes == DeclaredLockAttributes && known.HasLockElement == HasLockElement
+                    && EqualityComparer<ExtensionListLayout?>.Default.Equals(known.CommonPropertiesExtensions, CommonPropertiesExtensions))
+                {
+                    return known;
+                }
+            }
+
+            if (shared.Length == MaxShared || Interlocked.CompareExchange(ref s_shared, [.. shared, this], shared) == shared)
+            {
+                return this;
+            }
+        }
     }
 
     /// <summary>Gets a value indicating whether nothing was kept, which is the case for a shape that PowerSharp created.</summary>

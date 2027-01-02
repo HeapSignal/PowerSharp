@@ -107,8 +107,6 @@ internal static class MathReader
     private const string RunName = "r";
     private const string ValueName = "val";
 
-    private static SearchValues<string> CompatibilityAttributes => LazyInitializer.EnsureInitialized(ref field, static () => SearchValues.Create([":ProcessContent", ":Ignorable"], StringComparison.Ordinal));
-
     private static MceOptions DefaultOptions => LazyInitializer.EnsureInitialized(ref field, static () => WithMathNamespaces(PptxUnderstoodNamespaces.MceOptions));
 
     /// <summary>
@@ -650,7 +648,7 @@ internal static class MathReader
     private static string[] IgnorableNamespacesOf(PreservedPayload element, UnderstoodNamespaces understood)
     {
         string text = element.Text!;
-        bool isMarked = text.AsSpan().ContainsAny(CompatibilityAttributes);
+        bool isMarked = text.Contains(":Ignorable", StringComparison.Ordinal) || text.Contains(":ProcessContent", StringComparison.Ordinal);
         if (!isMarked && element.Mce is null or { ProcessContent.Count: 0, Ignorable.Count: 0 })
         {
             return [];

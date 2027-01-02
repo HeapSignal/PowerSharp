@@ -350,7 +350,7 @@ internal static partial class PresetSourceCompiler
             _ = output.Append("                IsFor3DModel = true,\n");
         }
 
-        _ = output.Append("                Subtypes =\n                [\n");
+        _ = output.Append("                Subtypes = EffectSubtypeInfo.Read(\"\"\"\n");
         foreach (XElement subtype in subtypes)
         {
             bool hasTemplate = template is not null && Value(subtype, "template") is not ("false" or "0");
@@ -360,16 +360,21 @@ internal static partial class PresetSourceCompiler
                 throw Error(file, subtype, "The subtype names no source, and neither does the preset.");
             }
 
-            _ = output.Append("                    new(").Append(Value(subtype, "id")).Append(", AnimationVariant.").Append(Value(subtype, "name")).Append(", ").Append(Text(source)).Append(", ").Append(hasTemplate ? "true" : "false").Append(')');
-            if (variables.Length > 0 && hasTemplate)
+            CheckText(file, subtype);
+            _ = output.Append("                    ").Append(Value(subtype, "id")).Append(" | ").Append(Value(subtype, "name")).Append(" | ").Append(source);
+            if (hasTemplate)
             {
-                _ = output.Append(" { Values = ").Append(List(variables.Select(variable => subtype.Elements().FirstOrDefault(let => let.Attribute("name")!.Value == variable) is { } let ? Literal(let.Attribute("value")!.Value) : "default"))).Append(" }");
+                _ = output.Append(" | template");
+                foreach (string variable in variables)
+                {
+                    _ = output.Append(" | ").Append(subtype.Elements().FirstOrDefault(let => let.Attribute("name")!.Value == variable) is { } let ? Literal(let.Attribute("value")!.Value) : "-");
+                }
             }
 
-            _ = output.Append(",\n");
+            _ = output.Append('\n');
         }
 
-        _ = output.Append("                ],\n");
+        _ = output.Append("                    \"\"\"u8),\n");
         if (template is not null)
         {
             WriteTemplate(output, file, preset, template, variables);
@@ -419,7 +424,7 @@ internal static partial class PresetSourceCompiler
         Property("Angle", Number(Value(preset, "angle")));
         Property("Amount", Number(Value(preset, "amount")));
         Property("Path", Value(preset, "path") is { } path ? Text(path) : null);
-        _ = output.Append("                    Behaviors =\n                    [\n");
+        _ = output.Append("                    Behaviors = TemplateBehavior.Read(\"\"\"\n");
         foreach (XElement behavior in template.Elements())
         {
             (string kind, string[] required, string[] optional) = s_behaviors[behavior.Name.LocalName];
@@ -440,18 +445,19 @@ internal static partial class PresetSourceCompiler
                 }
             }
 
+            CheckText(file, behavior);
             CheckForm(file, behavior);
             string[] when = Names(behavior, "when");
-            _ = output.Append("                        new(TemplateBehaviorKind.").Append(kind).Append(") { ");
-            Inline("When", when.Length == 0 ? null : List(when));
+            _ = output.Append("                        ").Append(kind);
+            Inline("When", when.Length == 0 ? null : string.Join(' ', when));
             string? attributes = Value(behavior, "attr");
             bool isVariable = attributes?.Contains('{') == true;
-            Inline("Attributes", attributes is null || isVariable ? null : List(attributes.Split(' ').Select(Text)));
+            Inline("Attributes", isVariable ? null : attributes);
             if (isVariable)
             {
                 (string variable, string suffix) = Variable(file, behavior, variables, attributes!);
                 Inline("AttributeVariable", variable);
-                Inline("AttributeSuffix", suffix.Length == 0 ? null : Text(suffix));
+                Inline("AttributeSuffix", suffix.Length == 0 ? null : suffix);
             }
 
             Inline("Turn", Value(behavior, "turn") is { } turn ? Compiled(file, behavior, preset, variables, turn) : null);
@@ -469,26 +475,27 @@ internal static partial class PresetSourceCompiler
             bool isScale = kind == "Scale";
             bool isCommand = kind == "Command";
             bool isHsl = kind == "Color" && Value(behavior, "by") is not null;
-            Inline("Frames", behavior.HasElements ? List(behavior.Elements().Select(Frame)) : Value(behavior, "frames") is { } numbers ? "TemplateFrame.OfNumbers(" + List(numbers.Split(' ').Select(NumericFrame)) + ")" : null);
+            Inline("Frames", behavior.HasElements ? string.Join(" ^ ", behavior.Elements().Select(Frame)) : null);
+            Inline("Steps", Value(behavior, "frames") is { } numbers ? string.Join(' ', numbers.Split(' ').Select(NumericFrame)) : null);
             Inline("From", isScale ? null : Placed("from"));
-            Inline("To", isScale ? null : kind == "Set" && !Value(behavior, "to")!.Contains('{') ? "TemplateValue.OfText(" + Text(Value(behavior, "to")!) + ")" : Placed("to"));
-            Inline("FromText", Value(behavior, "fromValue") is { } fromText ? Text(fromText) : null);
-            Inline("ToText", Value(behavior, "toValue") is { } toText && !toText.Contains('{') ? Text(toText) : null);
+            Inline("To", isScale ? null : kind == "Set" && !Value(behavior, "to")!.Contains('{') ? "'" + Value(behavior, "to") : Placed("to"));
+            Inline("FromText", Value(behavior, "fromValue"));
+            Inline("ToText", Value(behavior, "toValue") is { } toText && !toText.Contains('{') ? toText : null);
             if (Value(behavior, "toValue") is { } placed && placed.Contains('{'))
             {
                 Inline("To", Compiled(file, behavior, preset, variables, placed));
             }
 
-            Inline("ByText", Value(behavior, "byValue") is { } byText ? Text(byText) : null);
+            Inline("ByText", Value(behavior, "byValue"));
             Inline("FromScale", isScale && Value(behavior, "from") is { } fromScale ? Scale(file, behavior, fromScale) : null);
             Inline("ToScale", isScale && Value(behavior, "to") is { } toScale ? Scale(file, behavior, toScale) : null);
-            Inline("CalcMode", Value(behavior, "calc") is null ? null : "AnimateCalcMode.Discrete");
-            Inline("ValueType", !isCommand && Value(behavior, "type") is { } valueType ? "AnimateValueType." + (valueType == "clr" ? "Color" : "String") : null);
+            Inline("CalcMode", Value(behavior, "calc") is null ? null : "Discrete");
+            Inline("ValueType", !isCommand && Value(behavior, "type") is { } valueType ? valueType == "clr" ? "Color" : "String" : null);
             Inline("By", isHsl ? null : Placed("by"));
             Inline("ByColor", isHsl ? Hsl(file, behavior, Value(behavior, "by")!) : null);
-            Inline("Command", isCommand ? "CommandKind." + (Value(behavior, "type") == "verb" ? "Verb" : "Call") : null);
-            Inline("CommandText", isCommand ? Text(Value(behavior, "cmd")!) : null);
-            Inline("Transition", Value(behavior, "transition") is { } transition ? "FilterTransition." + (transition == "in" ? "In" : "Out") : null);
+            Inline("Command", isCommand ? Value(behavior, "type") == "verb" ? "Verb" : "Call" : null);
+            Inline("CommandText", isCommand ? Value(behavior, "cmd") : null);
+            Inline("Transition", Value(behavior, "transition") is { } transition ? transition == "in" ? "In" : "Out" : null);
             Inline("Filter", Placed("filter"));
             Inline("Properties", Placed("prLst"));
             Inline("Path", Placed("path"));
@@ -496,29 +503,28 @@ internal static partial class PresetSourceCompiler
             Inline("Decelerate", Percent(behavior, "decel"));
             Inline("Duration", Placed("dur"));
             Inline("Delay", Placed("delay"));
-            Inline("Fill", Value(behavior, "fill") is { } fill ? Fill(fill) : null);
+            Inline("Fill", Value(behavior, "fill") switch { "hold" => "Hold", "remove" => "Remove", _ => null });
             Inline("AutoReverse", Value(behavior, "autoRev") is "true" or "1" ? "true" : null);
-            Inline("TimeFilter", Value(behavior, "tmFilter") is { } filter ? Text(filter) : null);
-            Inline("Additive", Value(behavior, "additive") is { } additive ? "BehaviorAdditive." + (additive switch { "sum" => "Sum", "mult" => "Multiply", _ => "Base" }) : null);
+            Inline("TimeFilter", Value(behavior, "tmFilter"));
+            Inline("Additive", Value(behavior, "additive") is { } additive ? additive switch { "sum" => "Sum", "mult" => "Multiply", _ => "Base" } : null);
             Inline("OverridesChildStyle", Value(behavior, "override") is null ? null : "true");
-            Inline("RuntimeContext", Value(behavior, "rctx") is { } context ? Text(context) : null);
-            output.Length -= 2;
-            _ = output.Append(" },\n");
+            Inline("RuntimeContext", Value(behavior, "rctx"));
+            _ = output.Append('\n');
 
             string Frame(XElement frame)
             {
                 string value = Value(frame, "value")!;
                 string compiled = Value(behavior, "type") == "clr"
-                    ? s_colors.TryGetValue(value, out string? color) ? "TemplateValue.OfColor(ThemeColorName." + color + ")" : throw Error(file, frame, "The color " + value + " is no color of the scheme.")
+                    ? s_colors.TryGetValue(value, out string? color) ? "{" + color + "}" : throw Error(file, frame, "The color " + value + " is no color of the scheme.")
                     : Compiled(file, frame, preset, variables, value);
-                return "new(" + (decimal.Parse(Value(frame, "at")!, CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ", " + compiled + (Value(frame, "formula") is { } formula ? ", " + Text(formula) : null) + ")";
+                return (decimal.Parse(Value(frame, "at")!, CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + " ~ " + compiled + (Value(frame, "formula") is { } formula ? " ~ " + formula : string.Empty);
             }
 
-            // The time and the value: numbers alone are data of the assembly, where a keyframe made by code takes ten times the space (NFR-PLT-004).
+            // The time and the value.
             static string NumericFrame(string frame)
             {
                 string[] parts = frame.Split(':');
-                return (decimal.Parse(parts[0], CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ", " + parts[1];
+                return (decimal.Parse(parts[0], CultureInfo.InvariantCulture) * 1000).ToString("0", CultureInfo.InvariantCulture) + ' ' + parts[1];
             }
 
             string? Placed(string name)
@@ -527,7 +533,7 @@ internal static partial class PresetSourceCompiler
             }
         }
 
-        _ = output.Append("                    ],\n                },\n");
+        _ = output.Append("                        \"\"\"u8),\n                },\n");
 
         void Property(string name, string? value)
         {
@@ -541,7 +547,19 @@ internal static partial class PresetSourceCompiler
         {
             if (value is not null)
             {
-                _ = output.Append(name).Append(" = ").Append(value).Append(", ");
+                _ = output.Append(" | ").Append(name).Append('=').Append(value);
+            }
+        }
+    }
+
+    // Subtypes and behaviors are lines of text with these marks between their parts, which TemplateBehavior.Read and EffectSubtypeInfo.Read take apart.
+    private static void CheckText(string file, XElement element)
+    {
+        foreach (XAttribute attribute in element.DescendantsAndSelf().Attributes())
+        {
+            if (attribute.Value.AsSpan().ContainsAny("|^~\r\n") || attribute.Value.StartsWith('\'') || attribute.Value.Contains("\"\"\"", StringComparison.Ordinal))
+            {
+                throw Error(file, element, "No value has one of the characters |, ^ and ~ or three quotation marks in it, or an apostrophe at its start.");
             }
         }
     }
@@ -585,7 +603,7 @@ internal static partial class PresetSourceCompiler
     {
         string[] parts = text.Split(' ');
         return parts.Length == 2 && parts.All(static part => Numeric().IsMatch(part))
-            ? "(" + parts[0] + ", " + parts[1] + ")"
+            ? text
             : throw Error(file, behavior, "The scale \"" + text + "\" is no width and height in percent.");
     }
 
@@ -598,7 +616,7 @@ internal static partial class PresetSourceCompiler
             throw Error(file, behavior, "The offset \"" + text + "\" is no hue, saturation and luminance.");
         }
 
-        return "new(Angle.FromDegrees(" + parts[0] + "), Ratio.FromPercent(" + parts[1] + "), Ratio.FromPercent(" + parts[2] + "))";
+        return text;
     }
 
     // The unit and the interval in percent of the duration, as "lt 50"; the schema checks the form.
@@ -627,19 +645,19 @@ internal static partial class PresetSourceCompiler
         string prefix = text[..match.Index];
         if (name == "dur" && prefix.Length == 0)
         {
-            return arithmetic.Length == 0 ? "TemplateValue.OfDuration()" : arithmetic[0] == '*' ? "TemplateValue.OfDuration(" + arithmetic[1..] + ")" : "TemplateValue.OfDuration(1, " + arithmetic.TrimStart('+') + ")";
+            return text;
         }
 
         if (arithmetic.Length == 0 && Array.IndexOf(variables, name) is >= 0 and int index && prefix.Length == 0)
         {
-            return "TemplateValue.OfVariable(" + index.ToString(CultureInfo.InvariantCulture) + ")";
+            return "{" + index.ToString(CultureInfo.InvariantCulture) + "}";
         }
 
         if (arithmetic.Length == 0 && s_parameters.TryGetValue(name, out (string Kind, string Default) parameter))
         {
             return Value(preset, parameter.Default) is null
                 ? throw Error(file, behavior, "The placeholder {" + name + "} needs the attribute " + parameter.Default + " of the preset, which gives its default.")
-                : "TemplateValue.OfParameter(TemplateValueKind." + parameter.Kind + (prefix.Length == 0 ? ")" : ", " + Text(prefix) + ")");
+                : prefix + "{" + parameter.Kind + "}";
         }
 
         throw Error(file, behavior, "Unknown placeholder {" + name + arithmetic + "}.");
@@ -657,7 +675,7 @@ internal static partial class PresetSourceCompiler
 
     private static string Literal(string text)
     {
-        return Numeric().IsMatch(text) ? "TemplateValue.OfNumber(" + text + ")" : "TemplateValue.OfText(" + Text(text) + ")";
+        return Numeric().IsMatch(text) ? text : "'" + text;
     }
 
     private static string? Percent(XElement element, string name)

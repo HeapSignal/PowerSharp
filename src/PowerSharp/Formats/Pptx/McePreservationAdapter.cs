@@ -67,7 +67,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     private const string RelationshipsUri = PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsTransitional;
     private const string RelationshipsStrictUri = PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsStrict;
 
-    private static SearchValues<string> SpecialUris => LazyInitializer.EnsureInitialized(ref field, static () => SearchValues.Create([MceUri, RelationshipsUri, RelationshipsStrictUri], StringComparison.Ordinal));
+    // The end of both namespaces of relationships. One search for several texts at once (SearchValues of strings) makes each app that loads a deck larger by more than 50 KB (NFR-PLT-004).
+    private const string RelationshipsEnd = "/relationships";
 
     private readonly MceXmlReader _reader;
     private readonly DiagnosticsReporter _diagnostics;
@@ -358,7 +359,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     private static bool TryInspect(string xml, out Fragment fragment)
     {
         fragment = default;
-        if (xml.AsSpan().ContainsAny(SpecialUris)
+        if (xml.Contains(RelationshipsEnd, StringComparison.Ordinal) || xml.Contains(MceUri, StringComparison.Ordinal)
             || !Preservation.RawXmlScan.TryGetRootName(xml, out string? namespaceUri, out string? localName, out string? prefix))
         {
             return false;

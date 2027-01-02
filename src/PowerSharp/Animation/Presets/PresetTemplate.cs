@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -92,89 +93,6 @@ internal enum TemplateBehaviorKind
     Command,
 }
 
-// A behavior of a template. Only the values that its kind takes are set; the compiler of the sources checks that.
-internal sealed class TemplateBehavior(TemplateBehaviorKind kind)
-{
-    public TemplateBehaviorKind Kind { get; } = kind;
-
-    // The options that have the behavior; without a list every one does.
-    public int[]? When { get; init; }
-
-    public string[] Attributes { get; init; } = [];
-
-    // The place of the variable that the name of the attribute starts with, when each option has another one, and what follows it.
-    public int? AttributeVariable { get; init; }
-
-    public string? AttributeSuffix { get; init; }
-
-    // 1 or -1: the way that the option turns. When the effect has an angle, the values of the keyframes, or the whole rotation, are parts of it.
-    public TemplateValue Turn { get; init; }
-
-    // The amount in percent that has the behavior, when each amount has curves of its own; without it every amount does.
-    public double? Amount { get; init; }
-
-    // The keyframes of an animation; without them it goes from From at the start to To at the end, or has the attributes.
-    public TemplateFrame[] Frames { get; init; } = [];
-
-    public TemplateValue From { get; init; }
-
-    public TemplateValue To { get; init; }
-
-    public TemplateValue By { get; init; }
-
-    // What a color behavior adds to hue, saturation and luminance.
-    public HslOffset? ByColor { get; init; }
-
-    // What a command behavior calls, and whether it is a media command or an OLE verb.
-    public CommandKind? Command { get; init; }
-
-    public string? CommandText { get; init; }
-
-    // The attributes from, to and by of an animation, in place of keyframes.
-    public string? FromText { get; init; }
-
-    public string? ToText { get; init; }
-
-    public string? ByText { get; init; }
-
-    // The width and the height that a scale starts and ends with, in percent.
-    public (double X, double Y)? FromScale { get; init; }
-
-    public (double X, double Y)? ToScale { get; init; }
-
-    public AnimateCalcMode CalcMode { get; init; } = AnimateCalcMode.Linear;
-
-    public AnimateValueType ValueType { get; init; } = AnimateValueType.Number;
-
-    public FilterTransition? Transition { get; init; }
-
-    public TemplateValue Filter { get; init; }
-
-    public TemplateValue Properties { get; init; }
-
-    public TemplateValue Path { get; init; }
-
-    public double? Accelerate { get; init; }
-
-    public double? Decelerate { get; init; }
-
-    public TemplateValue Duration { get; init; }
-
-    public TemplateValue Delay { get; init; }
-
-    public TimeNodeFill? Fill { get; init; }
-
-    public bool AutoReverse { get; init; }
-
-    public string? TimeFilter { get; init; }
-
-    public BehaviorAdditive? Additive { get; init; }
-
-    public bool OverridesChildStyle { get; init; }
-
-    public string? RuntimeContext { get; init; }
-}
-
 // A keyframe of a template: the time in thousandths of a percent, the value and the formula.
 internal readonly struct TemplateFrame(int time, TemplateValue value, string? formula = null)
 {
@@ -183,6 +101,13 @@ internal readonly struct TemplateFrame(int time, TemplateValue value, string? fo
     public TemplateValue Value { get; } = value;
 
     public string? Formula { get; } = formula;
+
+    // A keyframe as tools/PresetCompiler writes it: the time, the value and perhaps the formula, with " ~ " between them.
+    public static TemplateFrame Parse(string text)
+    {
+        string[] parts = text.Split(" ~ ");
+        return new TemplateFrame(int.Parse(parts[0], CultureInfo.InvariantCulture), TemplateValue.Parse(parts[1]), parts.Length > 2 ? string.Intern(parts[2]) : null);
+    }
 
     // The keyframes of a list of numbers: a time and a value for each.
     public static TemplateFrame[] OfNumbers(ReadOnlySpan<double> timesAndValues)
@@ -244,6 +169,46 @@ internal readonly struct TemplateValue(TemplateValueKind kind, string? text, dou
     public static TemplateValue OfVariable(int index)
     {
         return new TemplateValue(TemplateValueKind.Variable, null, 0, index);
+    }
+
+    // A value as tools/PresetCompiler writes it: 'text, a number, {dur}, {dur*0.5} or {dur-1} for the duration, {0} for a variable, {Accent2} for a color of the scheme, or a parameter with what
+    // stands before it, as in opacity: {Opacity}.
+    public static TemplateValue Parse(string text)
+    {
+        if (text[0] == '\'')
+        {
+            return OfText(string.Intern(text[1..]));
+        }
+
+        if (text[^1] != '}')
+        {
+            return OfNumber(double.Parse(text, CultureInfo.InvariantCulture));
+        }
+
+        int open = text.IndexOf('{', StringComparison.Ordinal);
+        string name = text[(open + 1)..^1];
+        if (char.IsAsciiDigit(name[0]))
+        {
+            return OfVariable(int.Parse(name, CultureInfo.InvariantCulture));
+        }
+
+        if (name.StartsWith("dur", StringComparison.Ordinal))
+        {
+            return name.Length == 3 ? OfDuration()
+                : name[3] == '*' ? OfDuration(double.Parse(name.AsSpan(4), CultureInfo.InvariantCulture))
+                : OfDuration(1, int.Parse(name.AsSpan(3), CultureInfo.InvariantCulture));
+        }
+
+        return name switch
+        {
+            "Color" => OfParameter(TemplateValueKind.Color, text[..open]),
+            "Angle" => OfParameter(TemplateValueKind.Angle, text[..open]),
+            "Amount" => OfParameter(TemplateValueKind.Amount, text[..open]),
+            "Opacity" => OfParameter(TemplateValueKind.Opacity, text[..open]),
+            "Path" => OfParameter(TemplateValueKind.Path, text[..open]),
+            "Font" => OfParameter(TemplateValueKind.Font, text[..open]),
+            _ => OfColor(Enum.Parse<ThemeColorName>(name)),
+        };
     }
 
     public static TemplateValue OfColor(ThemeColorName color)

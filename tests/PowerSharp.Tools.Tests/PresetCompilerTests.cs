@@ -23,11 +23,11 @@ public sealed class PresetCompilerTests
         StringAssert.Contains(code, "private const int Version = 7;");
         StringAssert.Contains(code, "new(EffectClass.Entrance, 5, \"test\", \"Test\", [\"one\", \"two\"], [AnimationPreset.Fade], 8, TimeValue.FromMilliseconds(500), new(\"\", Application, date, Author))");
         StringAssert.Contains(code, "new System.DateOnly(2026, 1, 2)");
-        StringAssert.Contains(code, "new(4, AnimationVariant.Bottom, \"a\", true) { Values = [TemplateValue.OfText(\"#ppt_x\")] }");
-        StringAssert.Contains(code, "new(8, AnimationVariant.Left, \"b\", true) { Values = [TemplateValue.OfNumber(0.5)] }");
-        StringAssert.Contains(code, "Delay = TemplateValue.OfDuration(1, -1)");
-        StringAssert.Contains(code, "When = [8], Attributes = [\"ppt_x\"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText(\"#ppt_x\"), Duration = TemplateValue.OfDuration(0.5), Additive = BehaviorAdditive.Base");
-        StringAssert.Contains(code, "To = TemplateValue.OfParameter(TemplateValueKind.Color)");
+        StringAssert.Contains(code, "                    4 | Bottom | a | template | '#ppt_x\n");
+        StringAssert.Contains(code, "                    8 | Left | b | template | 0.5\n");
+        StringAssert.Contains(code, "Set | Attributes=style.visibility | To='visible | Duration=1 | Delay={dur-1} | Fill=Hold\n");
+        StringAssert.Contains(code, "Animate | When=8 | Attributes=ppt_x | From={0} | To='#ppt_x | Duration={dur*0.5} | Additive=Base\n");
+        StringAssert.Contains(code, "Color | Attributes=fillcolor | To={Color} | Duration={dur}\n");
         StringAssert.Contains(code, "Color = ThemeColorName.Accent2");
         StringAssert.Contains(code, "CreateExit()\n    {\n        return [];");
         Assert.DoesNotContain("\r", code);
@@ -42,13 +42,13 @@ public sealed class PresetCompilerTests
             "<anim attr=\"ppt_y\" dur=\"{dur}\" accel=\"50\" decel=\"12.5\"><frame at=\"0\" value=\"0.5\" formula=\"#ppt_y+$\"/><frame at=\"100\" value=\"#ppt_y\"/></anim>"
             + "<anim attr=\"r\" fromValue=\"0\" byValue=\"5\" calc=\"discrete\" type=\"str\" additive=\"sum\" dur=\"1\"/><animScale from=\"100 100\" to=\"80 100\" dur=\"1\"/>"));
 
-        StringAssert.Contains(code, "Frames = [new(0, TemplateValue.OfNumber(0.5), \"#ppt_y+$\"), new(100000, TemplateValue.OfText(\"#ppt_y\"))]");
-        StringAssert.Contains(code, "Accelerate = 50, Decelerate = 12.5");
-        StringAssert.Contains(code, "FromText = \"0\", ByText = \"5\"");
-        StringAssert.Contains(code, "CalcMode = AnimateCalcMode.Discrete");
-        StringAssert.Contains(code, "ValueType = AnimateValueType.String");
-        StringAssert.Contains(code, "Additive = BehaviorAdditive.Sum");
-        StringAssert.Contains(code, "FromScale = (100, 100), ToScale = (80, 100)");
+        StringAssert.Contains(code, "Frames=0 ~ 0.5 ~ #ppt_y+$ ^ 100000 ~ '#ppt_y | ");
+        StringAssert.Contains(code, "Accelerate=50 | Decelerate=12.5");
+        StringAssert.Contains(code, "FromText=0 | ByText=5");
+        StringAssert.Contains(code, "CalcMode=Discrete");
+        StringAssert.Contains(code, "ValueType=String");
+        StringAssert.Contains(code, "Additive=Sum");
+        StringAssert.Contains(code, "FromScale=100 100 | ToScale=80 100");
     }
 
     // The effects of 3D models: keyframes as numbers, which are parts of the angle and turn as the option says, and curves for each amount.
@@ -62,11 +62,11 @@ public sealed class PresetCompilerTests
             + "<animRot attr=\"r\" by=\"{angle}\" turn=\"{turn}\" dur=\"{dur}\"/>"));
 
         StringAssert.Contains(code, "IsFor3DModel = true,");
-        StringAssert.Contains(code, "AttributeVariable = 0, AttributeSuffix = \".rotation.y\", Turn = TemplateValue.OfVariable(1)");
-        StringAssert.Contains(code, "Frames = TemplateFrame.OfNumbers([0, -1, 3330, 0.5, 100000, 0])");
-        StringAssert.Contains(code, "AttributeVariable = 0, Amount = 100");
-        StringAssert.Contains(code, "Additive = BehaviorAdditive.Multiply");
-        StringAssert.Contains(code, "Turn = TemplateValue.OfVariable(1), By = TemplateValue.OfParameter(TemplateValueKind.Angle)");
+        StringAssert.Contains(code, "AttributeVariable=0 | AttributeSuffix=.rotation.y | Turn={1}");
+        StringAssert.Contains(code, "Steps=0 -1 3330 0.5 100000 0");
+        StringAssert.Contains(code, "AttributeVariable=0 | Amount=100");
+        StringAssert.Contains(code, "Additive=Multiply");
+        StringAssert.Contains(code, "Turn={1} | By={Angle}");
     }
 
     [TestMethod]
@@ -128,6 +128,8 @@ public sealed class PresetCompilerTests
     [DataRow("<anim attr=\"x\" frames=\"0:1\" amount=\"50\" dur=\"1\"/>", "The attribute amount needs the attribute amount of the preset")]
     [DataRow("<anim attr=\"{x}\" from=\"1\" to=\"2\" dur=\"1\"/>", "The attribute attr has names, or one name that starts with a variable of the subtypes: {x}.")]
     [DataRow("<set attr=\"x\" to=\"1\" dur=\"1\"><frame at=\"0\" value=\"1\"/></set>", "The element set takes no keyframes.")]
+    [DataRow("<set attr=\"x\" to=\"a | b\" dur=\"1\"/>", "No value has one of the characters |, ^ and ~")]
+    [DataRow("<set attr=\"x\" to=\"'a\" dur=\"1\"/>", "or an apostrophe at its start.")]
     [DataRow("<animScale dur=\"1\"/>", "The element animScale needs by, or to and perhaps from.")]
     [DataRow("<animScale to=\"80\" dur=\"1\"/>", "is no width and height in percent.")]
     [DataRow("<anim attr=\"x\" dur=\"1\"><frame at=\"101\" value=\"1\"/></anim>", "at")]

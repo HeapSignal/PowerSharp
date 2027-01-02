@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text;
 
 namespace PowerSharp.Animation;
 
@@ -38,6 +40,22 @@ public sealed class EffectSubtypeInfo
 
     // The values of the variables of the template.
     internal TemplateValue[] Values { get; init; } = [];
+
+    // Reads the options that tools/PresetCompiler wrote, one on a line: the number, the name, the source and, when the template serves it, the word template and the values. See
+    // TemplateBehavior.Read for the reason.
+    internal static EffectSubtypeInfo[] Read(ReadOnlySpan<byte> text)
+    {
+        string[] lines = Encoding.UTF8.GetString(text).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        return Array.ConvertAll(lines, static line =>
+        {
+            string[] parts = line.Split(" | ");
+            bool hasTemplate = parts.Length > 3;
+            return new EffectSubtypeInfo(int.Parse(parts[0], CultureInfo.InvariantCulture), Enum.Parse<AnimationVariant>(parts[1]), string.Intern(parts[2]), hasTemplate)
+            {
+                Values = hasTemplate ? Array.ConvertAll(parts[4..], static value => value == "-" ? default : TemplateValue.Parse(value)) : [],
+            };
+        });
+    }
 }
 
 /// <summary>An entry of the catalog of effects (FR-ANI-170).</summary>
