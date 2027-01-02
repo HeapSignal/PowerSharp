@@ -1,4 +1,17 @@
 {
   "schema": "powersharp-quarantine/1",
-  "tests": []
+  "tests": [
+    {
+      "suite": "PowerSharp.Conversion.Tests",
+      "test": "PowerSharp.Conversion.Tests.Visual.CompressionVisualTests.ImagesThatAreTooLarge_GetSmaller_AndLookTheSame",
+      "since": "2027-01-02",
+      "reason": "flaky in 3 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Fuzz.Tests",
+      "test": "PowerSharp.Fuzz.Tests.DefaultTargetsCampaign1Tests.Target_ShortCampaign_FindsNothingAndGrowsTheCorpus",
+      "since": "2027-01-02",
+      "reason": "flaky in 5 of the last 20 runs"
+    }
+  ]
 }
