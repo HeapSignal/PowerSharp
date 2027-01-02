@@ -394,7 +394,23 @@ internal enum CssSizeKind
 /// <summary>A computed <c>width</c> or <c>height</c>.</summary>
 /// <param name="Kind">The kind.</param>
 /// <param name="Value">The length in points or the ratio (0.5 for <c>50%</c>), else 0.</param>
-internal readonly record struct CssSize(CssSizeKind Kind, double Value);
+internal readonly record struct CssSize(CssSizeKind Kind, double Value)
+{
+    // More than any page has. A style can name any number, and the sum or the product of two of them would not be finite.
+    private const double MaxPoints = 1_000_000;
+
+    /// <summary>Gets the size in points, at most one million, or <see langword="null"/> when it is none.</summary>
+    /// <param name="whole">What a percentage is a share of, in points.</param>
+    internal double? ToPoints(double whole)
+    {
+        return Kind switch
+        {
+            CssSizeKind.Points => Math.Min(Value, MaxPoints),
+            CssSizeKind.Percentage => Math.Min(Value * whole, MaxPoints),
+            _ => null,
+        };
+    }
+}
 
 /// <summary>The kind of a computed <c>vertical-align</c>.</summary>
 internal enum VerticalAlignKind

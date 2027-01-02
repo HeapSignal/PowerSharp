@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "html-import",
+  "kind": "UnexpectedException",
+  "signature": "1a578b3219a71855",
+  "exception": "System.ArgumentOutOfRangeException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53233432778,
+  "firstSeen": "2027-01-02T04:36:36.3617430Z",
+  "lastSeen": "2027-01-02T04:36:36.3617430Z",
+  "message": "Unexpected System.ArgumentOutOfRangeException: The value must be a finite number. (Parameter \u0027points\u0027) Actual value was NaN."
+}

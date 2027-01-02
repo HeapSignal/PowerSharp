@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
 
@@ -104,7 +105,7 @@ public sealed class ChartTextAppearance : ChartElement
             RunProperties defaults = paragraph.Properties.DefaultRunProperties;
             if (shown is { Length: > 0 } && paragraph.Items.Count == 0)
             {
-                TextRange.CopyRunFormat(defaults, paragraph.AppendRun(shown).Properties, samePart: true);
+                TextRange.CopyRunFormat(defaults, paragraph.AppendRun(TextBodyFiller.ToRunText(shown)).Properties, samePart: true);
             }
 
             TextRange.CopyRunFormat(defaults, paragraph.EndProperties, samePart: true);

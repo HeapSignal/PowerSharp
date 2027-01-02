@@ -434,7 +434,7 @@ Markup-compatibility constructs without extension URIs, preserved by section 6.3
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-PPTX-040 | Writers MUST declare on each part root every namespace prefix used by preserved content and list in `mc:Ignorable` exactly the prefixes whose content is ignorable and present in the part. | P0 | M1 | R |
+| SR-PPTX-040 | Writers MUST declare on each part root every namespace prefix used by preserved content and list in `mc:Ignorable` exactly the prefixes whose content is ignorable and present in the part. A prefix that `Requires` of a preserved `mc:Choice` names without a declaration MUST stay without one; when the root declares that prefix for other content, the choice requires another undeclared name instead, so that the same choice stays selected. | P0 | M1 | R |
 | SR-PPTX-041 | A preserved `mc:AlternateContent` block whose linked model content is unchanged MUST be written back byte-identical (section 6.3). | P0 | M1 | R |
 | SR-PPTX-042 | `mc:ProcessContent` and `mc:MustUnderstand` attributes MUST be preserved on the elements that carry them. | P1 | M1 | R |
 | SR-PPTX-043 | Extension list entries MUST be written as `p:ext@uri` or `a:ext@uri` in the namespace of their parent's `extLst`, with the URI in the case and brace form read, or upper case with braces for new entries. The `mod` attribute of the list and a list without entries MUST be written back as read. | P0 | M1 | R |

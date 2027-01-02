@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
 using PowerSharp.Spreadsheet;
@@ -94,7 +95,7 @@ internal sealed class TrendlineLabelFormatter(string? formatCode, int length = 6
             count++;
             foreach (TrendlineTextRun part in line)
             {
-                Run run = paragraph.AppendRun(part.Text);
+                Run run = paragraph.AppendRun(TextBodyFiller.ToRunText(part.Text));
                 if (part.IsRaised)
                 {
                     run.Properties.Baseline = Ratio.FromPercent(30);

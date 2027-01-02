@@ -84,6 +84,7 @@ internal sealed class PreservedXmlEmitter
 {
     private const string MceUri = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private const string MceConventionalPrefix = "mc";
+    private const string UndeclaredSuffix = "_undeclared";
     private const string XmlPrefix = "xml";
     private const string XmlnsPrefix = "xmlns";
     private const string XmlnsUri = "http://www.w3.org/2000/xmlns/";
@@ -119,6 +120,7 @@ internal sealed class PreservedXmlEmitter
     private readonly string? _partName;
     private bool _needsMce;
     private readonly Func<string, string?>? _pageMap;
+    private Dictionary<string, string>? _undeclaredNames;
     private bool _rootWritten;
 
     /// <summary>Gets or sets what gives the text that the part has for a field (FR-TXT-168), or <see langword="null"/> to write the cached text of the model.</summary>
@@ -368,8 +370,35 @@ internal sealed class PreservedXmlEmitter
             _ = namespaces.UseKnown(MceConventionalPrefix);
         }
 
+        // The part itself can declare such a prefix, as a new slide does for its own extensions. The choice that requires it would then be one that is understood, so it requires another name.
+        foreach (PlannedPayload plan in _order)
+        {
+            foreach (string prefix in plan.Unbound)
+            {
+                if (namespaces.Contains(prefix))
+                {
+                    string name = prefix + UndeclaredSuffix;
+                    while (namespaces.Contains(name))
+                    {
+                        name += "_";
+                    }
+
+                    plan.RenameUndeclared(prefix, name);
+                    (_undeclaredNames ??= new Dictionary<string, string>(StringComparer.Ordinal))[prefix] = name;
+                }
+            }
+        }
+
         writer.StartRoot(localName, namespaces, Mce, attributes);
         _rootWritten = true;
+    }
+
+    /// <summary>Gets the name that stands for a prefix which a choice requires where nothing declares it, when the root declares that prefix for other content (SR-PPTX-040).</summary>
+    /// <param name="prefix">The prefix, which has no declaration where the choice names it.</param>
+    /// <returns>The name to write, which is <paramref name="prefix"/> when the root does not declare it.</returns>
+    public string GetUndeclaredName(string prefix)
+    {
+        return _undeclaredNames?.GetValueOrDefault(prefix) ?? prefix;
     }
 
     /// <summary>
@@ -1046,6 +1075,7 @@ internal sealed class PreservedXmlEmitter
         private List<string>? _unbound;
         private List<PreservedNamespace>? _locals;
         private Dictionary<string, string>? _renames;
+        private Dictionary<string, string>? _undeclared;
         private string? _text;
 
         public PlannedPayload(PreservedPayload payload)
@@ -1079,7 +1109,7 @@ internal sealed class PreservedXmlEmitter
         public IReadOnlyList<PreservedNamespace> Locals => (IReadOnlyList<PreservedNamespace>?)_locals ?? s_none;
 
         // The text to write: the payload's, with the declarations that the root does not make added to its root element's start tag.
-        public string Text => _text ??= _locals is null || Payload.Kind == PreservedKind.Attribute ? Payload.Text! : AddDeclarations(Payload.Text!, _locals);
+        public string Text => _text ??= CreateText();
 
         public void Use(string prefix, string namespaceUri)
         {
@@ -1113,6 +1143,13 @@ internal sealed class PreservedXmlEmitter
         public void LeaveUnbound(string prefix)
         {
             (_unbound ??= []).Add(prefix);
+        }
+
+        // Gives the choices of the text that require a prefix without a declaration another one without a declaration.
+        public void RenameUndeclared(string prefix, string name)
+        {
+            (_undeclared ??= new Dictionary<string, string>(StringComparer.Ordinal))[prefix] = name;
+            _text = null;
         }
 
         public void DeclaredInText(string prefix)
@@ -1188,6 +1225,58 @@ internal sealed class PreservedXmlEmitter
         }
 
         // Inserts the declarations after the name of the first start tag of the text.
+        private string CreateText()
+        {
+            string text = Payload.Text!;
+            if (Payload.Kind == PreservedKind.Attribute)
+            {
+                return text;
+            }
+
+            text = _undeclared is null ? text : RenameRequirements(text, _undeclared);
+            return _locals is null ? text : AddDeclarations(text, _locals);
+        }
+
+        private string RenameRequirements(string text, Dictionary<string, string> names)
+        {
+            var builder = new StringBuilder(text.Length + 16);
+            int copied = 0;
+            int line = 1;
+            int lineStart = 0;
+            using var reader = XmlReader.Create(new StringReader(text), s_textSettings, CreateParserContext(Payload));
+            var place = (IXmlLineInfo)reader;
+            while (reader.Read())
+            {
+                if (reader.NodeType != XmlNodeType.Element
+                    || !string.Equals(reader.LocalName, "Choice", StringComparison.Ordinal)
+                    || !string.Equals(reader.NamespaceURI, MceUri, StringComparison.Ordinal)
+                    || !reader.MoveToAttribute("Requires"))
+                {
+                    continue;
+                }
+
+                for (; line < place.LineNumber; line++)
+                {
+                    int end = text.AsSpan(lineStart).IndexOfAny('\r', '\n') + lineStart;
+                    lineStart = end + (text[end] == '\r' && end + 1 < text.Length && text[end + 1] == '\n' ? 2 : 1);
+                }
+
+                // The reader says where the name of the attribute is; the value is between the quotes behind it.
+                int start = text.AsSpan(lineStart + place.LinePosition - 1).IndexOfAny('"', '\'') + lineStart + place.LinePosition;
+                int length = text.AsSpan(start).IndexOf(text[start - 1]);
+                int before = builder.Length;
+                builder.Append(text, copied, start - copied);
+                foreach (string token in text.Substring(start, length).Split(s_whiteSpace, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    _ = builder.Append(builder.Length == start - copied + before ? string.Empty : " ").Append(names.TryGetValue(token, out string? name) && reader.LookupNamespace(token) is null ? name : token);
+                }
+
+                copied = start + length;
+            }
+
+            return builder.Append(text, copied, text.Length - copied).ToString();
+        }
+
         private static string AddDeclarations(string text, List<PreservedNamespace> declarations)
         {
             int start = text.IndexOf('<', StringComparison.Ordinal);

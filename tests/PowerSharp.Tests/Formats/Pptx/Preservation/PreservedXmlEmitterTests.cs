@@ -325,6 +325,24 @@ public sealed class PreservedXmlEmitterTests
         }
     }
 
+    // Found by the fuzz target shape-import: a slide that declares the prefix for its own extensions would make the first choice the selected one.
+    [TestMethod]
+    [DataRow("v", "v_undeclared")]
+    [DataRow("  v\tx ", "v_undeclared x")]
+    public void AChoiceThatRequiresAnUndeclaredPrefix_StaysUnselected_WhenTheRootDeclaresThePrefix(string requires, string expected)
+    {
+        const string Start = "<mc:AlternateContent xmlns:mc=\"" + Mc + "\">\r\n<!-- Requires='v' -->\n <mc:Choice Requires='";
+        const string End = "'/><mc:Choice xmlns:v=\"" + V + "\" Requires=\"v\"><p:sp xmlns:p=\"" + P + "\" name=\"v\"/></mc:Choice></mc:AlternateContent>";
+        var slide = new TestNode("slide");
+        slide.Preserved.Add(Element(PreservedAnchor.BeforeChild(1), Mc, "AlternateContent", Start + requires + End, "mc"));
+
+        string declared = Write(new PreservedXmlEmitter(NewScope()), slide, namespaces: order => order.Use("v", Other));
+        string other = Write(new PreservedXmlEmitter(NewScope()), slide);
+
+        StringAssert.Contains(declared, Start + expected + End);
+        StringAssert.Contains(other, Start + requires + End);
+    }
+
     // ---- attribute payloads -------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]

@@ -123,6 +123,15 @@ public sealed class DigitalSourceTypeWriterTests
         Assert.AreEqual(DigitalSourceTypeOutcome.Unsupported, DigitalSourceTypeWriter.TryWrite(ProvenanceDecks.Png().AsSpan(0, 40), Generated, out _));
     }
 
+    [TestMethod]
+    public void CompressedTextThatNeedsADictionary_IsAnotherText()
+    {
+        byte[] file = ProvenanceDecks.Png(("iTXt", [.. "XML:com.adobe.xmp\0"u8, 1, 0, 0, 0, 0x78, 0xBB, 1, 2, 3, 4, 5, 6]));
+
+        Assert.IsNull(DigitalSourceTypeWriter.Read(file));
+        _ = DigitalSourceTypeWriter.TryWrite(file, Generated, out _);
+    }
+
     private static byte[] Deflate(byte[] data)
     {
         using var output = new MemoryStream();

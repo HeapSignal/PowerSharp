@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "smartart-drawing",
+  "kind": "UnexpectedException",
+  "signature": "6640c469f8c6b588",
+  "exception": "System.OverflowException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53233432778,
+  "firstSeen": "2027-01-02T04:48:00.2129090Z",
+  "lastSeen": "2027-01-02T04:48:00.2129090Z",
+  "message": "Unexpected System.OverflowException: Arithmetic operation resulted in an overflow."
+}

@@ -37,6 +37,18 @@ public sealed class ChartTextMeasurerCacheTests
         Assert.HasCount(3, laidOut);
     }
 
+    // Found by the fuzz target chart-render: the cache of a file can hold _x0000_.
+    [TestMethod]
+    public void TextWithCharactersThatNoRunHolds_IsLaidOut()
+    {
+        using var deck = new ChartTestDeck();
+        ChartTextMeasurer measurer = deck.NewMeasurer(deck.AddColumns(1));
+
+        ChartTextBlock block = measurer.MeasureLabel("a\0b\vc\uD800\nd", ChartTestDeck.Style());
+
+        Assert.IsNotNull(block);
+    }
+
     // T17.29.04: each series makes a style for its labels, all of the same formats.
     [TestMethod]
     [Requirement("NFR-CHR-005")]

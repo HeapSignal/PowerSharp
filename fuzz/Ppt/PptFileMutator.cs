@@ -614,9 +614,10 @@ internal sealed class PptFileModel : IStructureModel
                 output.Write(buffer, 0, read);
             }
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
-            // What came before the damage is enough to go on from.
+            // What came before the damage is enough to go on from. A header that asks for a preset dictionary is the ZLibException of the
+            // runtime, an IOException.
         }
 
         return output.ToArray();

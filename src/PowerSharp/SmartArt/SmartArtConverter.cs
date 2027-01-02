@@ -111,7 +111,12 @@ internal static class SmartArtConverter
     internal static DeclaredTransform GetTextPlace(SmartArtDrawingShape source)
     {
         DeclaredTransform text = source.TextTransform!;
-        return text with { Rotation = (source.Transform?.Rotation ?? default) + (text.Rotation ?? default) };
+        Angle shape = source.Transform?.Rotation ?? default;
+        Angle own = text.Rotation ?? default;
+
+        // A damaged file can turn both by more than the sum can hold; whole turns change nothing.
+        bool fits = (long)shape.Units + own.Units is >= int.MinValue and <= int.MaxValue;
+        return text with { Rotation = fits ? shape + own : shape.NormalizeSigned() + own.NormalizeSigned() };
     }
 
     /// <summary>Gets the background of a diagram as a shape: the fill and the line are drawn behind the shapes (RR-SMA-007).</summary>

@@ -618,21 +618,18 @@ internal static class FillReader
 
         ColorSpec? foreground = null;
         ColorSpec? background = null;
-        bool hasForeground = false;
-        bool hasBackground = false;
         if (!reader.IsEmptyElement)
         {
             int depth = reader.Depth;
             while (NextChild(reader, depth))
             {
-                if (!hasForeground && TextReadSupport.IsDrawingMl(reader, "fgClr"))
+                // An element without a color is not written again, so the one behind it is the color.
+                if (foreground is null && TextReadSupport.IsDrawingMl(reader, "fgClr"))
                 {
-                    hasForeground = true;
                     foreground = DrawingColorReader.ReadChoice(reader, values, new ExtraChoiceCollector(details, "fgClr"));
                 }
-                else if (!hasBackground && TextReadSupport.IsDrawingMl(reader, "bgClr"))
+                else if (background is null && TextReadSupport.IsDrawingMl(reader, "bgClr"))
                 {
-                    hasBackground = true;
                     background = DrawingColorReader.ReadChoice(reader, values, new ExtraChoiceCollector(details, "bgClr"));
                 }
                 else

@@ -192,17 +192,6 @@ internal sealed class HtmlTableBuilder
         return paragraphs;
     }
 
-    // A size in points, or null when it is none or a share of something that has no size.
-    private static double? Resolve(CssSize size, double whole)
-    {
-        return size.Kind switch
-        {
-            CssSizeKind.Points => size.Value,
-            CssSizeKind.Percentage => size.Value * whole,
-            _ => null,
-        };
-    }
-
     private CellContent[] ReadContents(out int[,] owners)
     {
         var contents = new CellContent[_grid.Cells.Count];
@@ -255,7 +244,7 @@ internal sealed class HtmlTableBuilder
     private double[] GetWidths(HtmlNode table, double available)
     {
         int count = _grid.Columns.Count;
-        double? declaredTable = Resolve(BlockBuilder.SizeOf(table, _table.Style, CssProperty.Width), available);
+        double? declaredTable = BlockBuilder.SizeOf(table, _table.Style, CssProperty.Width).ToPoints(available);
         double whole = Math.Min(available, declaredTable ?? available);
         double?[] declared = new double?[count];
         double[] characters = new double[count];
@@ -263,7 +252,7 @@ internal sealed class HtmlTableBuilder
         {
             if (_grid.Columns[column] is { } node)
             {
-                declared[column] = Resolve(BlockBuilder.SizeOf(node, _conversion.Cascade.Compute(node, _table.Style), CssProperty.Width), whole);
+                declared[column] = BlockBuilder.SizeOf(node, _conversion.Cascade.Compute(node, _table.Style), CssProperty.Width).ToPoints(whole);
             }
         }
 
@@ -277,7 +266,7 @@ internal sealed class HtmlTableBuilder
                 characters[column] = Math.Max(characters[column], length);
             }
 
-            if (cell.ColumnSpan == 1 && Resolve(BlockBuilder.SizeOf(cell.Node, content.Format.Style, CssProperty.Width), whole) is { } own)
+            if (cell.ColumnSpan == 1 && BlockBuilder.SizeOf(cell.Node, content.Format.Style, CssProperty.Width).ToPoints(whole) is { } own)
             {
                 declared[cell.Column] = Math.Max(declared[cell.Column] ?? 0, own);
             }
@@ -360,7 +349,7 @@ internal sealed class HtmlTableBuilder
                 double height = TextRoom.Estimate(content.Blocks, width, _textSize) + MarginOf(content, BoxSide.Top) + MarginOf(content, BoxSide.Bottom);
                 if (content.Format.Style.Height is { Kind: CssSizeKind.Points } own)
                 {
-                    height = Math.Max(height, own.Value);
+                    height = Math.Max(height, own.ToPoints(0)!.Value);
                 }
 
                 int last = cell.Row + cell.RowSpan - 1;

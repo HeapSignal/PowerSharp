@@ -1689,7 +1689,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.01 — Load test and memory limit
 
-- Status: in-progress (90 minutes with 200 workspaces and 50 runs passed in the workflow `soak`, run 53141113041 of 2027-01-01: 95,839 decks, 0 failures, no more handles or threads, working set 1,354 to 1,410 MB after the warm-up, 4.1 % of 5 % allowed. A run of 5 hours, 53172727763, failed: 354,851 decks, 0 failures, handles and threads level, but the working set grew from 1,363 to 1,565 MB, 14.8 %, and was not level at the end. Each change left about 800 bytes in the undo history of its deck, which only had a limit of 64 MB for each deck; the host now keeps the newest 200 changes of a loaded deck. Missing: the run of 5 hours with that)
+- Status: in-progress (90 minutes with 200 workspaces and 50 runs passed in the workflow `soak`, run 53141113041 of 2027-01-01: 95,839 decks, 0 failures, no more handles or threads, working set 1,354 to 1,410 MB after the warm-up, 4.1 % of 5 % allowed. A run of 5 hours, 53172727763, failed: 354,851 decks, 0 failures, handles and threads level, but the working set grew from 1,363 to 1,565 MB, 14.8 %, and was not level at the end. Each change left about 800 bytes in the undo history of its deck, which only had a limit of 64 MB for each deck; the host now keeps the newest 200 changes of a loaded deck. With that a run of 90 minutes on a Mac with 50 workspaces was level: 111,263 decks, 0 failures, 778 MB at the end of the warm-up and 776 MB at the end. Missing: the run of 5 hours with 200 workspaces)
 - Estimate: L
 - Depends on: T35.10.01
 - Spec: NFR-AGT-006, TR-AGT-016

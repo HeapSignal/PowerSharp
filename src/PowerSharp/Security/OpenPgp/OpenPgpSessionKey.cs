@@ -411,7 +411,7 @@ internal static class OpenPgpSessionKey
     }
 
     // The literal data, or compressed data that holds it (sections 5.6 and 5.9).
-    private static OpenPgpStatus ReadLiteral(ReadOnlySpan<byte> packets, bool isCompressed, out byte[] secret)
+    internal static OpenPgpStatus ReadLiteral(ReadOnlySpan<byte> packets, bool isCompressed, out byte[] secret)
     {
         secret = [];
         var reader = new OpenPgpPacketReader(packets);
@@ -471,8 +471,9 @@ internal static class OpenPgpSessionKey
             int read = plain.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
             return read == buffer.Length ? OpenPgpStatus.Damaged : ReadLiteral(buffer.AsSpan(0, read), isCompressed: true, out secret);
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
+            // A ZLIB header that asks for a preset dictionary is the ZLibException of the runtime, an IOException.
             return OpenPgpStatus.Damaged;
         }
         finally

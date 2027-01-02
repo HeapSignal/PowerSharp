@@ -249,6 +249,17 @@ public sealed class FillReaderTests
         h.Sink.AssertNone();
     }
 
+    // Found by the fuzz target formatting: an element without a color is not written again, so the next one takes its place.
+    [TestMethod]
+    public void Pattern_ColorBehindAnEmptyOne_IsTheColor()
+    {
+        PatternFill fill = ReadFill<PatternFill>("<a:pattFill><a:fgClr/><a:fgClr>" + Red + "</a:fgClr><a:bgClr/><a:bgClr>" + Blue + "</a:bgClr></a:pattFill>", out FillReadDetails details, out _);
+
+        Assert.AreEqual(ColorSpec.FromSrgb(255, 0, 0), fill.Foreground);
+        Assert.IsNotNull(fill.Background);
+        Assert.IsEmpty(details.PreservedElements);
+    }
+
     [TestMethod]
     public void Choice_NoFillAndGroupFillAreTheSharedValues()
     {

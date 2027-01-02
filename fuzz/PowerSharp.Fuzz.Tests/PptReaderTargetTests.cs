@@ -61,6 +61,12 @@ public sealed class PptReaderTargetTests
     }
 
     [TestMethod]
+    public void CompressedDataThatNeedsADictionary_IsEmpty()
+    {
+        Assert.IsEmpty(PptFileModel.Inflate([0x78, 0xBB, 1, 2, 3, 4, 5, 6]));
+    }
+
+    [TestMethod]
     public void TheModel_FindsTheEditsTheObjectsAndTheCompressedData()
     {
         PptFileModel[] models = [.. Target().Seeds.Select(static seed => PptFileModel.TryCreate(seed.Span)!)];

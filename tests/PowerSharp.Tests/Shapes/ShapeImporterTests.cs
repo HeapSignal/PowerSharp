@@ -251,6 +251,27 @@ public sealed class ShapeImporterTests
         }
     }
 
+    // Found by the fuzz target shape-import: the new slide declares p14 for its creation ID, and the empty choice that names p14 without a declaration was then the selected one.
+    [TestMethod]
+    [Requirement("SR-PPTX-040")]
+    public void AShapeBehindAChoiceWithAnUndeclaredPrefix_IsStillThereAfterTheSave()
+    {
+        const string Block = "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"p14\"/>"
+            + "<mc:Choice xmlns:a16=\"http://schemas.microsoft.com/office/drawing/2014/main\" Requires=\"a16\"><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Kept\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp></mc:Choice></mc:AlternateContent>";
+        string xml = "<p:sld xmlns:p=\"" + RepairDeck.P + "\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>" + Block + "</p:spTree></p:cSld></p:sld>";
+        using Presentation source = PageRoundTrip.Load(new RepairDeck().With(RepairDeck.Slide1, xml).Build().Build());
+        using var target = Presentation.Create();
+        Slide slide = target.Slides.Add(target.Masters[0].Layouts[0]);
+        _ = slide.Shapes.Shapes.InsertCopy(slide.Shapes.Shapes.Count, source.Slides[0].Shapes.Shapes.Single());
+        source.Dispose();
+
+        using Presentation saved = ShapeReadStateClonerTests.SaveAndLoad(target);
+
+        Assert.IsNotNull(slide.CreationId);
+        Assert.AreEqual("Kept", saved.Slides[0].Shapes.Shapes[^1].Name);
+        Assert.HasCount(slide.Shapes.Shapes.Count, saved.Slides[0].Shapes.Shapes);
+    }
+
     [TestMethod]
     public void ATableStyle_ComesAlong_OnceAndOnlyWhenItIsMissing()
     {

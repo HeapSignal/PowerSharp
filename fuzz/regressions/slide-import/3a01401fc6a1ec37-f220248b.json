@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "slide-import",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53233432778,
+  "firstSeen": "2027-01-02T04:47:59.6553360Z",
+  "lastSeen": "2027-01-02T04:47:59.6553360Z",
+  "message": "Unexpected System.InvalidOperationException: A saved slide does not hold the imported shapes."
+}

@@ -389,12 +389,7 @@ internal sealed class SlideFlow
 
         static double? Resolve(CssSize size, double whole)
         {
-            return size.Kind switch
-            {
-                CssSizeKind.Points when size.Value > 0 => size.Value,
-                CssSizeKind.Percentage when size.Value > 0 => size.Value * whole,
-                _ => null,
-            };
+            return size.Value > 0 ? size.ToPoints(whole) : null;
         }
     }
 

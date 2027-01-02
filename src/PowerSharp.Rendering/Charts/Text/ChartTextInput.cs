@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
@@ -277,7 +278,8 @@ internal sealed class ChartTextInput
                 Paragraph paragraph = i < body.Paragraphs.Count ? body.Paragraphs[i] : body.AddParagraph();
                 if (lines[i].Length > 0)
                 {
-                    _ = paragraph.AppendRun(lines[i]);
+                    // A cached text of the file can hold an escape of a character that no run can hold.
+                    _ = paragraph.AppendRun(TextBodyFiller.ToRunText(lines[i]));
                 }
             }
         }

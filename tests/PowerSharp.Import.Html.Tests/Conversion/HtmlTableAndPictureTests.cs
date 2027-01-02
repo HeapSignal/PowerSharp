@@ -53,6 +53,20 @@ public sealed class HtmlTableAndPictureTests
             string.Concat(cell.Descendants(s_a + "t").Select(static text => text.Value)) + string.Concat(cell.Attributes().Select(static attribute => "[" + attribute.Name + "=" + attribute.Value + "]"))))));
     }
 
+    // Found by the fuzz target html-import: two widths whose sum is not finite.
+    [TestMethod]
+    [DataRow("width:91e9990%")]
+    [DataRow("width:1e308pt")]
+    [DataRow("height:1e308pt")]
+    [DataRow("padding:1e308pt")]
+    public void SizeBeyondEveryPage_StillGivesATable(string style)
+    {
+        XElement table = SaveTable($"<table><tr><td style='{style}'>a<td style='{style}'>b</table>");
+
+        Assert.AreEqual("a b", Grid(table));
+        Assert.IsTrue(table.Descendants(s_a + "gridCol").All(static column => (long)column.Attribute("w")! > 0));
+    }
+
     [TestMethod]
     [DataRow("<table><tr><td>a<td>b<tr><td>c<td>d</table>", "a b | c d")]
     [DataRow("<table><tr><td colspan=2>a<tr><td>c<td>d</table>", "a[gridSpan=2] [hMerge=1] | c d")]

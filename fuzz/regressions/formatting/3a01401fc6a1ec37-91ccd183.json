@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "formatting",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53233432778,
+  "firstSeen": "2027-01-02T04:36:51.2540820Z",
+  "lastSeen": "2027-01-02T04:36:51.2540820Z",
+  "message": "Unexpected System.InvalidOperationException: The second write differs from the first: \u003C?xml version=\u00221.0\u0022 encoding=\u0022UTF-8\u0022 standalone=\u0022yes\u0022?\u003E\\u000D\\u000A\u003Cp:sld xmlns:p=\u0022http://schemas.openxmlformats.org/presentationml/2006/main\u0022 xmlns:a=\u0022http://schemas.openxmlformats.org/drawingml/2006/main\u0022 xmlns:r=..."
+}

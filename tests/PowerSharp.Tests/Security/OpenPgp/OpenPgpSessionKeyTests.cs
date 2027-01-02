@@ -105,6 +105,16 @@ public sealed class OpenPgpSessionKeyTests
     }
 
     [TestMethod]
+    public void CompressedPacketThatNeedsADictionary_IsDamaged()
+    {
+        // A compressed data packet (8) of 9 bytes: algorithm 2 and a ZLIB header with the bit for a preset dictionary.
+        byte[] packet = [0xC8, 9, 2, 0x78, 0xBB, 1, 2, 3, 4, 5, 6];
+
+        Assert.AreEqual(OpenPgpStatus.Damaged, OpenPgpSessionKey.ReadLiteral(packet, isCompressed: false, out byte[] secret));
+        Assert.IsEmpty(secret);
+    }
+
+    [TestMethod]
     public void Recipient_IsTheNewestSubkeyForEncryption()
     {
         var recipient = OpenPgpRecipient.FromPublicKey(Convert.FromBase64String(OpenPgpVectors.PublicKey));

@@ -497,6 +497,7 @@ internal static class AlternateContentShapeWriter
         bool stale = false;
         int choice = 0;
         bool fallbackSeen = false;
+        LeaveUndeclared(services, block, decision.Element);
         WriteStartTag(xml, decision.Element);
         foreach (XNode node in decision.Element.Nodes())
         {
@@ -563,6 +564,38 @@ internal static class AlternateContentShapeWriter
         if (stale)
         {
             ReportStale(services);
+        }
+    }
+
+    // A prefix that a choice requires without a declaration must not get the one that the root makes for other content, or that choice would be selected (SR-PPTX-040).
+    private static void LeaveUndeclared(ShapeWriteServices services, AlternateContentBlock block, XElement element)
+    {
+        foreach (XElement choice in element.Descendants(element.Name.Namespace + "Choice"))
+        {
+            if (choice.Attribute("Requires") is not { } requires)
+            {
+                continue;
+            }
+
+            string[] prefixes = requires.Value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+            bool changed = false;
+            for (int i = 0; i < prefixes.Length; i++)
+            {
+                string prefix = prefixes[i];
+                if (services.Emitter.GetUndeclaredName(prefix) is { } name
+                    && !string.Equals(name, prefix, StringComparison.Ordinal)
+                    && choice.GetNamespaceOfPrefix(prefix) is null
+                    && !block.Payload.Namespaces.Any(declaration => string.Equals(declaration.Prefix, prefix, StringComparison.Ordinal)))
+                {
+                    prefixes[i] = name;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                requires.Value = string.Join(' ', prefixes);
+            }
         }
     }
 

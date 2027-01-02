@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "shape-import",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 53233432778,
+  "firstSeen": "2027-01-02T04:46:56.0303830Z",
+  "lastSeen": "2027-01-02T04:46:56.0303830Z",
+  "message": "Unexpected System.InvalidOperationException: The saved file does not hold the imported shapes."
+}

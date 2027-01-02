@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "chart-render",
+  "kind": "UnexpectedException",
+  "signature": "f5655fb13c526658",
+  "exception": "System.ArgumentException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 12,
+  "firstSeen": "2027-01-02T04:39:52.4540840Z",
+  "lastSeen": "2027-01-02T04:39:52.4540840Z",
+  "message": "Unexpected System.ArgumentException: Text cannot contain U\u002B0000 at index 0, which is not a character that XML 1.0 allows. Remove it or replace it with a printable character. (Parameter \u0027text\u0027)"
+}

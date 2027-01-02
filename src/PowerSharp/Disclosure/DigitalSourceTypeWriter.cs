@@ -199,8 +199,9 @@ internal static class DigitalSourceTypeWriter
 
             return output.ToArray();
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
+            // A header that asks for a preset dictionary is the ZLibException of the runtime, an IOException.
             return null;
         }
     }
