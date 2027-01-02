@@ -153,6 +153,45 @@ public sealed class OperationLogBindingTests
         Assert.AreEqual(21, (await host.LogAsync(TestHost.Ann, id)).Single().Sequence);
     }
 
+    /// <summary>The undo history of a deck that stays open keeps its newest changes only; older ones are in the list, and an undo still takes back those that are left (NFR-AGT-006).</summary>
+    [TestMethod]
+    public async Task ChangeSets_DoNotPileUpInMemory()
+    {
+        const int Changes = AgentHost.MaxKeptHistorySteps + 40;
+        await using var host = new AgentHost(TestHost.Options());
+        string id = await host.CreateAsync(TestHost.Ann, "One");
+        long version;
+        for (int i = 1; i <= Changes; i++)
+        {
+            _ = await host.ApplyAsync(TestHost.Ann, id, i % 2 == 0 ? Show : Hide);
+            if (i % 20 == 0)
+            {
+                await host.Workspaces.SaveAsync(TestHost.Ann, id);
+            }
+        }
+
+        using (WorkspaceAccess access = await host.Catalog().AcquireAsync(TestHost.Ann, id, exclusive: false, CancellationToken.None))
+        {
+            (int count, long evicted, long used, long size) = await access.ReadAsync(
+                static deck => (deck.History!.ChangeSets.Count, deck.History.EvictedCount, deck.History.UsedBytes, deck.History.ChangeSets.Sum(static set => set.SizeBytes)), CancellationToken.None);
+            Assert.AreEqual(AgentHost.MaxKeptHistorySteps, count);
+            Assert.AreEqual(Changes - AgentHost.MaxKeptHistorySteps, evicted);
+            Assert.AreEqual(size, used);
+            version = await access.ReadAsync(static deck => deck.Version, CancellationToken.None);
+            ChangePage oldest = await new ChangeList(host.Options.WorkspaceStore).ReadAsync(access, Changes - 41, ChangeList.MaxLimit, CancellationToken.None);
+            Assert.AreEqual(Changes, oldest.Total);
+            Assert.AreEqual(ChangeStatus.Present, oldest.Changes[0].Status);
+            Assert.IsTrue(oldest.Changes.Skip(1).All(static change => change.Status == ChangeStatus.Unknown), "The others have left the history.");
+        }
+
+        foreach (int steps in (int[])[AgentHost.MaxHistorySteps, AgentHost.MaxHistorySteps, 0])
+        {
+            UserEditResult undone = await host.UndoAsync(new UserHistoryEdit(TestHost.Ann, id, version), AgentHost.MaxHistorySteps);
+            Assert.AreEqual(steps, undone.Steps);
+            version = undone.VersionAfter;
+        }
+    }
+
     /// <summary>A deck that stays open keeps the entries that an undo reaches, not every change of its life; the list of the changes and the stored log lose nothing by it.</summary>
     [TestMethod]
     public async Task StoredEntries_DoNotPileUpInMemory()

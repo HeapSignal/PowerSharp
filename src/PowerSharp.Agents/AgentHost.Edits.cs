@@ -19,6 +19,9 @@ public sealed partial class AgentHost
     /// <summary>The most changes that one undo or redo covers.</summary>
     public const int MaxHistorySteps = 100;
 
+    /// <summary>The most changes of a loaded deck that undo can take back, one call after the other. The snapshots reach further back.</summary>
+    internal const int MaxKeptHistorySteps = 2 * MaxHistorySteps;
+
     /// <summary>The most checkpoints of a deck.</summary>
     public const int MaxCheckpoints = 100;
 

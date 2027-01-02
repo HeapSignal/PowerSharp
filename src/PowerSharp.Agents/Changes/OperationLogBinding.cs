@@ -88,9 +88,10 @@ internal sealed class OperationLogBinding(IWorkspaceStore store, long maxBytes, 
 
         workspace.Log = new StoredLog(entries[^1].Sequence, sequence, total - trimmer.Dropped);
 
-        // What is stored need not stay in memory as well: a deck that is open for weeks would keep every change of that time. As many stay as an undo reaches.
+        // What is stored need not stay in memory as well: a deck that is open for weeks would keep every change of that time. As many stay as an undo reaches, and the history of the deck
+        // keeps twice as many steps.
         await workspace.Owner.Session.DropStoredLogAsync(
-            workspace.Deck.Handle, workspace.Log.TakenSequence, AgentHost.MaxHistorySteps, maxRetainedBytes / sizeof(char), cancellationToken).ConfigureAwait(false);
+            workspace.Deck.Handle, workspace.Log.TakenSequence, AgentHost.MaxHistorySteps, maxRetainedBytes / sizeof(char), AgentHost.MaxKeptHistorySteps, cancellationToken).ConfigureAwait(false);
     }
 
     private static byte[] ToLine(OperationLogEntry entry)

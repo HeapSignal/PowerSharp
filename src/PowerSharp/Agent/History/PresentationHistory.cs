@@ -557,13 +557,38 @@ public sealed partial class PresentationHistory
         int evicted = HistoryBudget.CountEvictions(_sets, _usedBytes, Options.MaxBytes, out long used);
         if (evicted > 0)
         {
-            long lastId = _sets[evicted - 1].Id;
-            _sets.RemoveRange(0, evicted);
-            _usedBytes = used;
-            _evictedCount += evicted;
-            _floorId = lastId;
-            _checkpoints.RemoveBefore(lastId);
+            long lastId = Discard(evicted, used);
             HistoryBudget.Report(Presentation, evicted, lastId, Options.MaxBytes);
         }
+    }
+
+    /// <summary>Discards the oldest sets until no more than a number are left, without a diagnostic: for a host whose presentations stay open for weeks (NFR-AGT-006).</summary>
+    /// <param name="count">How many of the newest sets stay.</param>
+    internal void KeepNewest(int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        int evicted = _sets.Count - count;
+        if (evicted > 0 && !_replaying)
+        {
+            long used = _usedBytes;
+            for (int i = 0; i < evicted; i++)
+            {
+                used -= _sets[i].SizeBytes;
+            }
+
+            _ = Discard(evicted, used);
+        }
+    }
+
+    // Discards the oldest sets and returns the number of the last of them.
+    private long Discard(int count, long usedBytes)
+    {
+        long lastId = _sets[count - 1].Id;
+        _sets.RemoveRange(0, count);
+        _usedBytes = usedBytes;
+        _evictedCount += count;
+        _floorId = lastId;
+        _checkpoints.RemoveBefore(lastId);
+        return lastId;
     }
 }

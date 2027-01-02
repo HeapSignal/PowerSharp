@@ -623,19 +623,21 @@ public sealed partial class PresentationSession : IDisposable
         }
     }
 
-    /// <summary>Lets go of the oldest entries of the operation log of a deck, which the host has stored. The deck and its version stay as they are.</summary>
+    /// <summary>Lets go of the oldest entries of the operation log of a deck, which the host has stored, and of its oldest change sets. The deck and its version stay as they are.</summary>
     /// <param name="deck">The handle.</param>
     /// <param name="lastSequence">The last entry that is stored.</param>
     /// <param name="keep">The most stored entries that stay in memory.</param>
     /// <param name="keepCharacters">The most characters of operations in them.</param>
+    /// <param name="keepHistory">The most change sets that an undo can take back.</param>
     /// <param name="cancellationToken">Cancels the wait for the deck.</param>
-    internal async ValueTask DropStoredLogAsync(DeckHandle deck, long lastSequence, int keep, long keepCharacters, CancellationToken cancellationToken)
+    internal async ValueTask DropStoredLogAsync(DeckHandle deck, long lastSequence, int keep, long keepCharacters, int keepHistory, CancellationToken cancellationToken)
     {
         _ = await UseAsync(
             deck,
             open =>
             {
                 open.Presentation.OperationLogRecorder?.DropOldest(lastSequence, keep, keepCharacters);
+                open.History.KeepNewest(keepHistory);
                 return true;
             },
             cancellationToken).ConfigureAwait(false);
